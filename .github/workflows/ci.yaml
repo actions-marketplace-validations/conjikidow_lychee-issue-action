@@ -28,15 +28,15 @@ jobs:
     permissions:
       contents: read
     outputs:
-      github-actions: ${{ steps.changed-files.outputs.github_actions_any_changed }}
-      github-actions-ci: ${{ steps.changed-files.outputs.github_actions_ci_any_changed }}
-      pre-commit-config: ${{ steps.changed-files.outputs.pre_commit_config_any_changed }}
-      renovate-config: ${{ steps.changed-files.outputs.renovate_config_any_changed }}
-      json5: ${{ steps.changed-files.outputs.json5_any_changed }}
-      toml: ${{ steps.changed-files.outputs.toml_any_changed }}
-      yaml: ${{ steps.changed-files.outputs.yaml_any_changed }}
-      markdown: ${{ steps.changed-files.outputs.markdown_any_changed }}
-      shell: ${{ steps.changed-files.outputs.shell_any_changed }}
+      github-actions: ${{ steps.changed-files.outputs.github_actions_any_modified }}
+      github-actions-ci: ${{ steps.changed-files.outputs.github_actions_ci_any_modified }}
+      pre-commit-config: ${{ steps.changed-files.outputs.pre_commit_config_any_modified }}
+      renovate-config: ${{ steps.changed-files.outputs.renovate_config_any_modified }}
+      json5: ${{ steps.changed-files.outputs.json5_any_modified }}
+      toml: ${{ steps.changed-files.outputs.toml_any_modified }}
+      yaml: ${{ steps.changed-files.outputs.yaml_any_modified }}
+      markdown: ${{ steps.changed-files.outputs.markdown_any_modified }}
+      shell: ${{ steps.changed-files.outputs.shell_any_modified }}
 
     steps:
       - name: Check out the repository
@@ -49,6 +49,7 @@ jobs:
         id: changed-files
         uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96 # v47.0.6
         with:
+          output_renamed_files_as_deleted_and_added: true
           files_yaml: |
             github_actions:
               - '.github/workflows/**'
@@ -93,15 +94,15 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: '0.13.6'
+          version: '0.14.0'
           enable-cache: false
 
       - name: Lint GitHub Actions
         env:
           ACTIONLINT_VERSION: '1.7.12'
-          SHELLCHECK_PY_VERSION: '0.11.0.1'
+          SHELLCHECK_PY_VERSION: '0.12.0.1'
           SHELLCHECK_OPTS: --enable=require-double-brackets
         run: |
           go install "github.com/rhysd/actionlint/cmd/actionlint@v${ACTIONLINT_VERSION}"
@@ -128,9 +129,9 @@ jobs:
           persist-credentials: false
 
       - name: Audit with zizmor
-        uses: zizmorcore/zizmor-action@85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e # v0.7.1
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
-          version: 'v1.31.1'
+          version: 'v1.33.1'
           advanced-security: false
           annotations: true
 
@@ -139,9 +140,9 @@ jobs:
           always()
           && github.event_name == 'push'
           && github.event.repository.private == false
-        uses: zizmorcore/zizmor-action@85b2b9fb8e3325e7a23d7d0a9d7ba5ae0f999e3e # v0.7.1
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
-          version: 'v1.31.1'
+          version: 'v1.33.1'
           advanced-security: true
 
   validate-renovate-config:
@@ -162,14 +163,14 @@ jobs:
           persist-credentials: false
 
       - name: Install Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '24'
+          node-version: '26'
 
       - name: Validate Renovate config
         env:
           LOG_FORMAT: json
-          RENOVATE_VERSION: '44.178.5'
+          RENOVATE_VERSION: '45.28.5'
         run: |
           npx --package="renovate@${RENOVATE_VERSION}" --yes renovate-config-validator \
             --strict --no-global .github/renovate.json5 \
@@ -238,16 +239,16 @@ jobs:
           persist-credentials: false
 
       - name: Install Tombi
-        uses: tombi-toml/setup-tombi@dbb85e6c7616772f590af0db4a7c455dfe61fec7 # v1.8.9
+        uses: tombi-toml/setup-tombi@003e3857679049708d6209ad683704db2f8c5c36 # v1.12.7
         with:
-          version: '1.8.9'
+          version: '1.12.7'
 
       - name: Format TOML
-        run: tombi format
+        run: tombi format --error-on-warnings
 
       - name: Suggest TOML formatting
         if: github.event_name == 'pull_request'
-        uses: reviewdog/action-suggester@ac5ce6d94e35c00530447dc63c271e38e4fd36c6 # v1.26.3
+        uses: reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9 # v1.27.1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           tool_name: tombi-format
@@ -278,9 +279,9 @@ jobs:
           persist-credentials: false
 
       - name: Install Tombi
-        uses: tombi-toml/setup-tombi@dbb85e6c7616772f590af0db4a7c455dfe61fec7 # v1.8.9
+        uses: tombi-toml/setup-tombi@003e3857679049708d6209ad683704db2f8c5c36 # v1.12.7
         with:
-          version: '1.8.9'
+          version: '1.12.7'
 
       - name: Lint TOML
         run: tombi lint --error-on-warnings --diagnostics-format=github
@@ -303,9 +304,9 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: '0.13.6'
+          version: '0.14.0'
           enable-cache: false
 
       - name: Lint YAML
@@ -333,9 +334,9 @@ jobs:
           persist-credentials: false
 
       - name: Lint Markdown
-        uses: rvben/rumdl@19006897519812a2fdc508314b34738e5c281233 # v0.3.0
+        uses: rvben/rumdl@fd5cb6dbca46cf91637c55567dbda6bfcdc20b06 # v0.4.4
         with:
-          version: '0.3.0'
+          version: '0.4.4'
           report-type: annotations
 
   format-shell-scripts:
@@ -357,18 +358,19 @@ jobs:
           persist-credentials: false
 
       - name: Install shfmt
-        run: |
-          sudo apt-get update
-          sudo apt-get --yes install shfmt
+        env:
+          SHFMT_VERSION: '3.15.0'
+        run: go install "mvdan.cc/sh/v3/cmd/shfmt@v${SHFMT_VERSION}"
 
       - name: Format shell scripts
         run: |
           git ls-files -z '*.sh' \
-            | xargs -0 -r shfmt --write --simplify --indent=2 --binary-next-line --case-indent --space-redirects
+            | xargs -0 -r "$(go env GOPATH)/bin/shfmt" \
+              --write --simplify --indent=2 --binary-next-line --case-indent --space-redirects
 
       - name: Suggest shell script formatting
         if: github.event_name == 'pull_request'
-        uses: reviewdog/action-suggester@ac5ce6d94e35c00530447dc63c271e38e4fd36c6 # v1.26.3
+        uses: reviewdog/action-suggester@fd22a83b1ebc13fd8aee5d57b06793fce6f20fb9 # v1.27.1
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           tool_name: shfmt
@@ -399,14 +401,14 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: '0.13.6'
+          version: '0.14.0'
           enable-cache: false
 
       - name: Lint shell scripts
         env:
-          SHELLCHECK_PY_VERSION: '0.11.0.1'
+          SHELLCHECK_PY_VERSION: '0.12.0.1'
         run: |
           echo '::add-matcher::.github/problem-matchers/shellcheck.json'
           git ls-files -z '*.sh' \
@@ -426,7 +428,7 @@ jobs:
           persist-credentials: false
 
       - name: Check spelling
-        uses: crate-ci/typos@7f9d0819ca1c008ade73f4b41fa9d258d48f605b # v1.51.1
+        uses: crate-ci/typos@530a344fe896d73d3051f14d9985d10463c95fba # v1.53.0
 
   lint-commit-messages:
     name: Lint commit messages
@@ -445,7 +447,7 @@ jobs:
       - name: Install Commitizen
         uses: commitizen-tools/setup-cz@96c75e6ae9632047f2c9b4025b9dd1624b40de8f # v0.9.1
         with:
-          version: '4.19.3'
+          version: '4.20.6'
           python-version: '3.x'
 
       - name: Lint commit messages (push)
@@ -480,7 +482,45 @@ jobs:
           persist-credentials: false
 
       - name: Run prek hooks
-        uses: j178/prek-action@af4d4fcb6922b8e6f65c0426947125fcc38794ce # v3.0.2
+        uses: j178/prek-action@a823005f58e444f53aa44082571ac2cc45c38a87 # v3.1.3
         with:
-          prek-version: 'v0.5.7'
+          prek-version: 'v0.6.2'
           extra-args: --skip=no-commit-to-branch --all-files
+
+  check-ci-results:
+    name: Check CI results
+    needs:
+      - determine-changes
+      - lint-github-actions
+      - audit-zizmor
+      - validate-renovate-config
+      - validate-json5
+      - format-toml
+      - lint-toml
+      - lint-yaml
+      - lint-markdown
+      - format-shell-scripts
+      - lint-shell-scripts
+      - check-spelling
+      - lint-commit-messages
+      - run-prek-hooks
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check the job results
+        env:
+          JOB_RESULTS: ${{ toJSON(needs) }}
+        run: |
+          failed_jobs="$(jq --raw-output '
+              to_entries[]
+              | select(.value.result != "success" and .value.result != "skipped")
+              | "\(.key) finished with \(.value.result)."
+            ' <<< "${JOB_RESULTS}")"
+          if [[ -n ${failed_jobs} ]]; then
+            while IFS= read -r failed_job; do
+              echo "::error title=check-ci-results::${failed_job}"
+            done <<< "${failed_jobs}"
+            exit 1
+          fi

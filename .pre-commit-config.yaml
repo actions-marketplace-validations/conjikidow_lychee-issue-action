@@ -18,23 +18,24 @@ repos:
         args: [--autofix, --no-sort-keys]
 
   - repo: https://github.com/crate-ci/typos
-    rev: 7f9d0819ca1c008ade73f4b41fa9d258d48f605b  # frozen: v1.51.1
+    rev: 530a344fe896d73d3051f14d9985d10463c95fba  # frozen: v1.53.0
     hooks:
       - id: typos
 
   - repo: https://github.com/tombi-toml/tombi-pre-commit
-    rev: 7c1739b6be770a7ccc8170a43993ccbb8e19dfb9  # frozen: v1.8.9
+    rev: 8a650a2496bdfc8995f97adcae486bce70e9e5ee  # frozen: v1.12.7
     hooks:
       - id: tombi-format
+        args: [--error-on-warnings]
 
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: 03a7d1a4936b5889602852175bca2d39acb3281e  # frozen: v0.3.0
+    rev: c3baf6bc5df5077455e9d9fc82f185a8c3b54fd7  # frozen: v0.4.4
     hooks:
       - id: rumdl-check
         args: [--fix]
 
   - repo: https://github.com/scop/pre-commit-shfmt
-    rev: 479be5958357ba5ab65ce47172117348516860e9  # frozen: v3.14.1-1
+    rev: f610ff2b04f2e83e576ee003a985cff981e338fe  # frozen: v3.15.0-1
     hooks:
       - id: shfmt
         args: [--write, --simplify, --indent=2, --binary-next-line, --case-indent, --space-redirects]
@@ -58,7 +59,7 @@ repos:
       - id: no-commit-to-branch
 
   - repo: https://github.com/tombi-toml/tombi-pre-commit
-    rev: 7c1739b6be770a7ccc8170a43993ccbb8e19dfb9  # frozen: v1.8.9
+    rev: 8a650a2496bdfc8995f97adcae486bce70e9e5ee  # frozen: v1.12.7
     hooks:
       - id: tombi-lint
         args: [--error-on-warnings]
@@ -70,12 +71,12 @@ repos:
         args: [--format=standard, --strict]
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
-    rev: a6564f5d57444e123433a5c9af733e3975c77229  # frozen: v0.11.0.1-1
+    rev: 8dc88d495a00d8777322d609d3bbeb32fe16bfda  # frozen: v0.12.0.1
     hooks:
       - id: shellcheck
 
   - repo: https://github.com/commitizen-tools/commitizen
-    rev: f690817de25831a37094ca35af5ada05c909ff1c  # frozen: v4.19.3
+    rev: d404e5f8df91caf272f64aaa0330d88504f09d28  # frozen: v4.20.6
     hooks:
       - id: commitizen
       - id: commitizen-branch
